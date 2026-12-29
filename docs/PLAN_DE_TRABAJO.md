@@ -72,6 +72,8 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 3 — Solicitudes (manual y web)
 
+**Estado (2026-12-29):** implementada (commit 8136734): formulario público `/solicitud/`, alta manual del admin `/solicitudes/nueva/`, listado `/solicitudes/`, consentimiento Ley 1581 y teléfono normalizado. La vista del cliente con token es la Fase 6.
+
 **Objetivo:** registrar solicitudes desde llamada/WhatsApp (lo hace el admin) y desde un formulario público web (lo hace el cliente).
 
 **Conceptos:** formularios y validaciones, búsqueda/creación de cliente por teléfono sin duplicar, transacciones, URL con token, estados de la solicitud.
