@@ -52,6 +52,8 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 2 — Clientes y equipos (CRUD del panel)
 
+**Estado: IMPLEMENTADA (revisión 2026-12-29).** Se añadieron listado y búsqueda por nombre/teléfono, detalle, alta/edición de clientes, alta/edición de equipos en el detalle y desactivación lógica del cliente. El acceso se limita a usuarios autenticados con rol admin (o superusuario); la desactivación conserva equipos e historial. Hay pruebas de acceso por rol, validación de teléfono duplicado y operaciones del CRUD.
+
 **Objetivo:** listar, buscar, crear, editar y desactivar clientes y equipos desde el panel interno.
 
 **Conceptos:** vistas basadas en funciones y en clases, formularios de Django, plantilla base, validación, búsqueda por teléfono, primeras peticiones con HTMX.
