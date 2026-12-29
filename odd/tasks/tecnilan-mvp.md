@@ -27,7 +27,7 @@ Branch: `feature/tecnilan-mvp` | Test runner: `.venv/bin/python manage.py test` 
 | T4 — Agenda: confirmar solicitud → cita, técnico, conflicto de horario, permisos, estados | S4, S5, S9 | inline | pending | |
 | T5 — Cierre técnico: diagnóstico, trabajo, recomendaciones, duración real, lista de compras, comentarios | S6, S8 | inline | pending | |
 | T6 — Vista del cliente con token (citas, comentarios, lista de compras solo lectura) | S2, S7 | inline | pending | |
-| T7 — Configuración de agenda y catálogo | S9 | inline | pending | |
+| T7 — Configuración de agenda y catálogo | S9 | inline | partial | 58e4052 — horario de apertura (OpeningHours, seed, admin, is_within_opening_hours); faltan duraciones/márgenes y catálogo |
 | T8 — Seguridad, permisos, consentimiento Ley 1581, respaldos | S1, S2, S3 | inline | pending | |
 | T9 — Despliegue sin costo (Neon + Render) | S10 | inline | pending | |
 | T10 — WhatsApp Cloud API (opcional) | S9, S10 | inline | pending | |
@@ -41,3 +41,4 @@ Branch: `feature/tecnilan-mvp` | Test runner: `.venv/bin/python manage.py test` 
 - L5 (2026-12-24): "suena bien, si hagamsolo" (ficha `Equipo` aparte); "por ahora dejemos a jesus tambien con el rol de administrador"; "diria que se ve major el modelo simplificado"; "solo el admin, ya que el admin recibe las llamadas de las personas que no puedan navegarse bien por la web,"; "si, alcanza con lo que vea"; "si, los pueden ver todo el mundo"; "eso lo podriamos dejar para despues? es lo unico que me falta por preguntar".
 - L6 (2026-12-24): "si, claro, nescesesito que me ayudes tambien generando el plan de trabajo mio para que yo aprenda tambien, ya que este proyecto es para aprender". Implementado T1: proyecto Django 5.2.20, apps accounts/clients/service_requests/appointments, login de personal, admin, 13 pruebas en verde. Plan de aprendizaje en `docs/PLAN_DE_TRABAJO.md`.
 - L7 (2026-12-29): "a otra cosa, antes de continuar, ya me pasaron los horarios, los horarios son De 7 a12 De 2 a 6,Lunes a viernes,Sábados de 8 a 1 pm". Horario confirmado: lun–vie 07:00–12:00 y 14:00–18:00; sáb 08:00–13:00; dom cerrado. Revisión del repo: T2 (CRUD clientes/equipos) implementado en el árbol de trabajo sin commitear, 20 tests en verde; 2 templates con HTML malformado (`client_list.html` línea 8, `client_detail.html` línea 5).
+- L8 (2026-12-29): "si dale" → corregidos los dos templates malformados, limpiado contexto sin usar en `client_detail`, T2 commiteado (5b60b72). Implementado T7 parcial: modelo `OpeningHours`, migraciones 0002/0003 (seed lun–vie 07:00–12:00 y 14:00–18:00, sáb 08:00–13:00), admin y helper `is_within_opening_hours` (conversión a hora Colombia); commit 58e4052; 29 tests en verde.
