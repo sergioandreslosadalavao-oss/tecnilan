@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 
 from clients.models import Client, Equipment
 from service_requests.models import ServiceRequest
@@ -121,3 +121,33 @@ class PurchaseItem(models.Model):
 
     def __str__(self):
         return self.description
+
+
+class OpeningHours(models.Model):
+    class Weekday(models.IntegerChoices):
+        MONDAY = 0, "Lunes"
+        TUESDAY = 1, "Martes"
+        WEDNESDAY = 2, "Miércoles"
+        THURSDAY = 3, "Jueves"
+        FRIDAY = 4, "Viernes"
+        SATURDAY = 5, "Sábado"
+        SUNDAY = 6, "Domingo"
+
+    weekday = models.PositiveSmallIntegerField(choices=Weekday.choices)
+    opens_at = models.TimeField()
+    closes_at = models.TimeField()
+
+    class Meta:
+        ordering = ["weekday", "opens_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(closes_at__gt=F("opens_at")),
+                name="opening_hours_closes_after_opens",
+            )
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.get_weekday_display()} "
+            f"{self.opens_at:%H:%M}-{self.closes_at:%H:%M}"
+        )
