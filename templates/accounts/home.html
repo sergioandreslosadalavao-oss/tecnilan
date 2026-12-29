@@ -8,11 +8,18 @@
     <header>
         <h1>Panel</h1>
         <p>{{ request.user }} — {{ request.user.get_role_display }}</p>
+        {% if request.user.can_manage_agenda %}
+            <nav><a href="{% url 'clients:list' %}">Clientes</a></nav>
+        {% endif %}
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
             <button type="submit">Cerrar sesión</button>
         </form>
     </header>
+
+    {% if messages %}
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    {% endif %}
 
     {% if pending_requests is not None %}
         <section>
