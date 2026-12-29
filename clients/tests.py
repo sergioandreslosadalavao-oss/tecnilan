@@ -5,6 +5,16 @@ from django.urls import reverse
 from accounts.models import User
 
 from .models import Client, Equipment
+from .services import normalize_phone
+
+
+class PhoneNormalizationTests(TestCase):
+    def test_removes_spaces_and_separators(self):
+        self.assertEqual(normalize_phone("+57 300-111-2233"), "+573001112233")
+        self.assertEqual(normalize_phone("(300) 111 2233"), "3001112233")
+
+    def test_empty_input_returns_empty_string(self):
+        self.assertEqual(normalize_phone("   "), "")
 
 
 class ClientModelTests(TestCase):
