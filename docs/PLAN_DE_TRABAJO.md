@@ -134,6 +134,8 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 6 — Vista del cliente (link privado)
 
+**Estado (2026-12-30):** implementada (commit d94fe1d): portal del cliente por token en `/mi-servicio/<token>/`, solo lectura + comentarios, regeneración de link desde el detalle del cliente.
+
 **Objetivo:** que el cliente consulte sus citas, comentarios y lista de compras sin contraseña.
 
 **Conceptos:** acceso por token, seguridad de enlaces (no adivinables, regenerables), minimización de datos.
