@@ -11,6 +11,14 @@
     </header>
     {% if messages %}{% for message in messages %}<p>{{ message }}</p>{% endfor %}{% endif %}
     {% if not client.active %}<p><strong>Cliente inactivo</strong></p>{% endif %}
+    <p>
+        Link privado del cliente:
+        <a href="{% url 'portal:home' client.access_token %}">/mi-servicio/{{ client.access_token }}/</a>
+        <form method="post" action="{% url 'clients:regenerate_token' client.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit">Regenerar link</button>
+        </form>
+    </p>
     <dl>
         <dt>Teléfono</dt><dd>{{ client.phone }}</dd>
         <dt>Teléfono alternativo</dt><dd>{{ client.alt_phone|default:"—" }}</dd>

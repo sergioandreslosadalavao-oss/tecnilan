@@ -5,6 +5,7 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.utils import timezone
 
+from accounts.models import User
 from clients.models import Client
 from service_requests.models import ServiceRequest
 from .models import Appointment, Comment, OpeningHours, PurchaseItem
@@ -417,3 +418,88 @@ class ServiceClosureTests(TestCase):
             f"/agenda/{self.appointment.pk}/comentarios/", {"body": "Confirmado"}
         )
         self.assertEqual(self.appointment.comments.get().author_user, self.admin)
+
+
+class ClientPortalTests(TestCase):
+    def setUp(self):
+        self.client_obj = Client.objects.create(name="Ana", phone="+573001112233")
+        self.other_client = Client.objects.create(name="Luis", phone="+573009998877")
+        self.appointment = Appointment.objects.create(
+            client=self.client_obj,
+            scheduled_start=timezone.now() + timedelta(days=1),
+            estimated_duration_minutes=60,
+        )
+        PurchaseItem.objects.create(
+            appointment=self.appointment, description="Correa", quantity=2
+        )
+        self.other_appointment = Appointment.objects.create(
+            client=self.other_client,
+            scheduled_start=timezone.now() + timedelta(days=2),
+        )
+
+    def test_valid_token_shows_client_appointments_and_purchase_list(self):
+        response = self.client.get(f"/mi-servicio/{self.client_obj.access_token}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.client_obj.name)
+        self.assertContains(response, "Correa")
+        self.assertNotContains(response, self.other_client.name)
+
+    def test_invalid_token_returns_404(self):
+        response = self.client.get("/mi-servicio/token-invalido/")
+        self.assertEqual(response.status_code, 404)
+
+    def test_client_can_comment_on_own_appointment(self):
+        response = self.client.post(
+            f"/mi-servicio/{self.client_obj.access_token}/citas/{self.appointment.pk}/comentarios/",
+            {"body": "¿A qué hora llegan?"},
+        )
+        self.assertEqual(response.status_code, 302)
+        comment = self.appointment.comments.get()
+        self.assertEqual(comment.author_client, self.client_obj)
+        self.assertIsNone(comment.author_user)
+        page = self.client.get(f"/mi-servicio/{self.client_obj.access_token}/")
+        self.assertContains(page, "¿A qué hora llegan?")
+
+    def test_client_cannot_comment_on_another_clients_appointment(self):
+        response = self.client.post(
+            f"/mi-servicio/{self.client_obj.access_token}/citas/{self.other_appointment.pk}/comentarios/",
+            {"body": "Intruso"},
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(self.other_appointment.comments.exists())
+
+    def test_empty_client_comment_is_rejected(self):
+        self.client.post(
+            f"/mi-servicio/{self.client_obj.access_token}/citas/{self.appointment.pk}/comentarios/",
+            {"body": "   "},
+        )
+        self.assertFalse(self.appointment.comments.exists())
+
+    def test_client_page_is_read_only_for_agenda(self):
+        response = self.client.get(f"/mi-servicio/{self.client_obj.access_token}/")
+        self.assertNotContains(response, "Cancelar cita")
+        self.assertNotContains(response, "Editar")
+
+    def test_admin_can_regenerate_token_and_old_link_stops_working(self):
+        admin = User.objects.create_user(
+            "admin", password="pass12345", role=User.Role.ADMIN
+        )
+        tech = User.objects.create_user("tech", password="pass12345")
+        old_token = self.client_obj.access_token
+        self.client.force_login(tech)
+        self.assertEqual(
+            self.client.post(f"/clientes/{self.client_obj.pk}/regenerar-token/").status_code,
+            403,
+        )
+        self.client.force_login(admin)
+        response = self.client.post(
+            f"/clientes/{self.client_obj.pk}/regenerar-token/"
+        )
+        self.assertEqual(response.status_code, 302)
+        self.client_obj.refresh_from_db()
+        self.assertNotEqual(self.client_obj.access_token, old_token)
+        self.assertEqual(self.client.get(f"/mi-servicio/{old_token}/").status_code, 404)
+        self.assertEqual(
+            self.client.get(f"/mi-servicio/{self.client_obj.access_token}/").status_code,
+            200,
+        )

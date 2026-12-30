@@ -6,7 +6,7 @@ from django.views.decorators.http import require_POST
 from accounts.decorators import admin_required
 
 from .forms import ClientForm, EquipmentForm
-from .models import Client, Equipment
+from .models import Client, Equipment, generate_access_token
 
 
 @admin_required
@@ -90,3 +90,15 @@ def client_deactivate(request, pk):
     client.save(update_fields=["active", "updated_at"])
     messages.success(request, "Cliente desactivado. Sus equipos e historial se conservaron.")
     return redirect("clients:list")
+
+
+@admin_required
+@require_POST
+def client_regenerate_token(request, pk):
+    client = get_object_or_404(Client, pk=pk)
+    client.access_token = generate_access_token()
+    client.save(update_fields=["access_token", "updated_at"])
+    messages.success(
+        request, "Link del cliente regenerado. El link anterior ya no funciona."
+    )
+    return redirect("clients:detail", pk=client.pk)
