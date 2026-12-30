@@ -16,7 +16,7 @@ APPLIANCE_LABELS = {
     "problem_description": "Cuéntanos qué pasa con el electrodoméstico",
     "service_address": "Dirección del servicio",
     "preferred_date": "Fecha preferida",
-    "preferred_time_slot": "Franja horaria preferida",
+    "preferred_time_slot": "Horario preferido",
     "channel": "Canal de contacto",
     "data_consent": "Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012.",
 }
