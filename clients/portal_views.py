@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from appointments.forms import CommentForm
@@ -11,6 +12,7 @@ def _get_client(token):
     return get_object_or_404(Client, access_token=token, active=True)
 
 
+@never_cache
 def portal_home(request, token):
     client = _get_client(token)
     appointments = (
@@ -29,6 +31,7 @@ def portal_home(request, token):
     )
 
 
+@never_cache
 @require_POST
 def portal_comment(request, token, pk):
     client = _get_client(token)

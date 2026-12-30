@@ -151,3 +151,18 @@ class StaffRequestTests(TestCase):
         response = self.client.get(reverse("service_requests:list"))
         self.assertContains(response, "Ana")
         self.assertContains(response, "Fuga de agua")
+
+
+class ContactPageTests(TestCase):
+    def test_contact_page_shows_company_contacts(self):
+        response = self.client.get("/contacto/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "3188106194")
+        self.assertContains(response, "jlosadaruiz@gmail.com")
+        self.assertContains(response, "jtavito14@hotmail.com")
+        self.assertContains(response, "Tecnilan")
+
+    def test_public_form_links_to_contact_and_lists_data_use_notice(self):
+        response = self.client.get("/solicitud/")
+        self.assertContains(response, "/contacto/")
+        self.assertContains(response, "1581")

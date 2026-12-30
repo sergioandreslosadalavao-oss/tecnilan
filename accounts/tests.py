@@ -37,3 +37,19 @@ class AuthFlowTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class BackupCommandTests(TestCase):
+    def test_backup_command_exports_json_to_requested_path(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from django.core.management import call_command
+
+        User.objects.create_user("tech", password="pass12345")
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "backup.json"
+            call_command("backup_data", output=str(output))
+            data = json.loads(output.read_text(encoding="utf-8"))
+            self.assertIsInstance(data, list)
+            self.assertTrue(any(item["model"] == "accounts.user" for item in data))
