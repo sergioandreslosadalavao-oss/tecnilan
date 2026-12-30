@@ -151,3 +151,21 @@ class OpeningHours(models.Model):
             f"{self.get_weekday_display()} "
             f"{self.opens_at:%H:%M}-{self.closes_at:%H:%M}"
         )
+
+
+class AgendaConfig(models.Model):
+    """Editable scheduling configuration (single row, pk=1)."""
+
+    default_duration_minutes = models.PositiveIntegerField(default=60)
+    buffer_minutes = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "Configuración de agenda"
+        verbose_name_plural = "Configuración de agenda"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Duración {self.default_duration_minutes} min, margen {self.buffer_minutes} min"

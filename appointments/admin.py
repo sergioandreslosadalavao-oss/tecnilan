@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Appointment, Comment, OpeningHours, PurchaseItem
+from .models import AgendaConfig, Appointment, Comment, OpeningHours, PurchaseItem
 
 
 class CommentInline(admin.TabularInline):
@@ -44,3 +44,14 @@ class OpeningHoursAdmin(admin.ModelAdmin):
     list_display = ("weekday", "opens_at", "closes_at")
     list_filter = ("weekday",)
     ordering = ("weekday", "opens_at")
+
+
+@admin.register(AgendaConfig)
+class AgendaConfigAdmin(admin.ModelAdmin):
+    list_display = ("default_duration_minutes", "buffer_minutes")
+
+    def has_add_permission(self, request):
+        return not AgendaConfig.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False

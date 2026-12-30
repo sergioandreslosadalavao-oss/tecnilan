@@ -6,8 +6,8 @@ from django.utils import timezone
 from accounts.models import User
 from .models import Appointment, Comment, PurchaseItem
 from .services import (
-    DEFAULT_DURATION_MINUTES,
     fits_opening_hours,
+    get_agenda_config,
     has_schedule_conflict,
 )
 
@@ -47,7 +47,9 @@ class AppointmentForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["technician"].queryset = User.objects.filter(is_active=True)
-        self.fields["estimated_duration_minutes"].initial = DEFAULT_DURATION_MINUTES
+        self.fields["estimated_duration_minutes"].initial = (
+            get_agenda_config().default_duration_minutes
+        )
         self.fields["estimated_duration_minutes"].min_value = 15
         if self.instance.pk:
             local_start = timezone.localtime(self.instance.scheduled_start)
@@ -62,9 +64,9 @@ class AppointmentForm(forms.ModelForm):
             moment = timezone.make_aware(
                 datetime.combine(date, time_value), timezone.get_current_timezone()
             )
-            duration = (
-                cleaned.get("estimated_duration_minutes") or DEFAULT_DURATION_MINUTES
-            )
+            duration = cleaned.get(
+                "estimated_duration_minutes"
+            ) or get_agenda_config().default_duration_minutes
             if not fits_opening_hours(moment, duration):
                 self.add_error(
                     "scheduled_time",
@@ -88,7 +90,9 @@ class AppointmentForm(forms.ModelForm):
         appointment = super().save(commit=False)
         appointment.scheduled_start = self.cleaned_data["scheduled_start"]
         if appointment.estimated_duration_minutes is None:
-            appointment.estimated_duration_minutes = DEFAULT_DURATION_MINUTES
+            appointment.estimated_duration_minutes = (
+                get_agenda_config().default_duration_minutes
+            )
         if commit:
             appointment.save()
         return appointment
