@@ -22,9 +22,9 @@ class AuthFlowTests(TestCase):
         self.assertRedirects(response, f"{reverse('login')}?next={reverse('home')}")
 
     def test_staff_can_login_and_see_home(self):
-        User.objects.create_user("tech", password="pass12345")
+        User.objects.create_user("admin", password="pass12345", role=User.Role.ADMIN)
         response = self.client.post(
-            reverse("login"), {"username": "tech", "password": "pass12345"}
+            reverse("login"), {"username": "admin", "password": "pass12345"}
         )
         self.assertRedirects(response, reverse("home"))
         home = self.client.get(reverse("home"))
@@ -53,3 +53,45 @@ class BackupCommandTests(TestCase):
             data = json.loads(output.read_text(encoding="utf-8"))
             self.assertIsInstance(data, list)
             self.assertTrue(any(item["model"] == "accounts.user" for item in data))
+
+
+class RoleLoginTests(TestCase):
+    def setUp(self):
+        User.objects.create_user(
+            "admin", password="pass12345", role=User.Role.ADMIN
+        )
+        User.objects.create_user("tech", password="pass12345")
+
+    def test_admin_logs_in_through_admin_entry(self):
+        response = self.client.post(
+            reverse("login"), {"username": "admin", "password": "pass12345"}
+        )
+        self.assertRedirects(response, reverse("home"))
+
+    def test_technician_is_rejected_from_admin_entry(self):
+        response = self.client.post(
+            reverse("login"), {"username": "tech", "password": "pass12345"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "solo para administradores")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_technician_logs_in_through_technician_entry(self):
+        response = self.client.post(
+            reverse("technician_login"), {"username": "tech", "password": "pass12345"}
+        )
+        self.assertRedirects(response, reverse("appointments:list"))
+
+    def test_admin_is_rejected_from_technician_entry(self):
+        response = self.client.post(
+            reverse("technician_login"), {"username": "admin", "password": "pass12345"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "solo para técnicos")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_each_entry_links_to_the_other(self):
+        admin_page = self.client.get(reverse("login"))
+        self.assertContains(admin_page, reverse("technician_login"))
+        tech_page = self.client.get(reverse("technician_login"))
+        self.assertContains(tech_page, reverse("login"))

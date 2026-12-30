@@ -6,10 +6,12 @@
 </head>
 <body>
     <h1>Tecnilan</h1>
-    <h2>Iniciar sesión</h2>
+    <h2>Acceso {{ role_label }}</h2>
 
-    {% if form.errors %}
-        <p role="alert">Usuario o contraseña incorrectos.</p>
+    {% if form.non_field_errors %}
+        <ul role="alert">
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
     {% endif %}
 
     <form method="post">
@@ -25,5 +27,8 @@
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit">Entrar</button>
     </form>
+    {% if other_login_url %}
+        <p>¿Sos {{ other_role_label }}? <a href="{{ other_login_url }}">Entrar por la entrada de {{ other_role_label }}</a></p>
+    {% endif %}
 </body>
 </html>
