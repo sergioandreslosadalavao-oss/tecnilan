@@ -11,8 +11,11 @@
         {% if request.user.can_manage_agenda %}
             <nav>
                 <a href="{% url 'clients:list' %}">Clientes</a> |
-                <a href="{% url 'service_requests:list' %}">Solicitudes</a>
+                <a href="{% url 'service_requests:list' %}">Solicitudes</a> |
+                <a href="{% url 'appointments:list' %}">Agenda</a>
             </nav>
+        {% else %}
+            <nav><a href="{% url 'appointments:list' %}">Mi agenda</a></nav>
         {% endif %}
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}

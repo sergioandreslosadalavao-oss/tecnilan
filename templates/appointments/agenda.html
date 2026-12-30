@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Tecnilan — Agenda</title>
+</head>
+<body>
+    <header>
+        <h1>Agenda</h1>
+        <nav>
+            <a href="{% url 'home' %}">Panel</a>
+            {% if is_admin %}| <a href="{% url 'appointments:create' %}">Nueva cita</a>{% endif %}
+        </nav>
+    </header>
+    {% if messages %}{% for message in messages %}<p>{{ message }}</p>{% endfor %}{% endif %}
+    {% if appointments %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Equipo</th>
+                    <th>Técnico</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appointment in appointments %}
+                    <tr>
+                        <td>{{ appointment.scheduled_start }}</td>
+                        <td>{{ appointment.client.name }}</td>
+                        <td>{{ appointment.equipment|default:"—" }}</td>
+                        <td>{{ appointment.technician|default:"Sin asignar" }}</td>
+                        <td>{{ appointment.get_status_display }}</td>
+                        <td>
+                            <form method="post" action="{% url 'appointments:status' appointment.pk %}">
+                                {% csrf_token %}
+                                <select name="status">
+                                    {% for value, label in status_choices %}
+                                        {% if is_admin or value in technician_statuses %}
+                                            <option value="{{ value }}" {% if value == appointment.status %}selected{% endif %}>{{ label }}</option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                                <button type="submit">Cambiar estado</button>
+                            </form>
+                            {% if is_admin %}
+                                <a href="{% url 'appointments:edit' appointment.pk %}">Editar</a>
+                                {% if appointment.status != "cancelled" %}
+                                    <form method="post" action="{% url 'appointments:cancel' appointment.pk %}" style="display:inline">
+                                        {% csrf_token %}
+                                        <button type="submit">Cancelar cita</button>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No hay citas registradas.</p>
+    {% endif %}
+</body>
+</html>
