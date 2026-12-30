@@ -10,6 +10,10 @@ class ServiceRequest(models.Model):
         CALL = "call", "Llamada"
         WHATSAPP = "whatsapp", "WhatsApp"
 
+    class TimeSlot(models.TextChoices):
+        MORNING = "mañana", "Mañana"
+        AFTERNOON = "tarde", "Tarde"
+
     class Status(models.TextChoices):
         PENDING_REVIEW = "pending_review", "Pendiente de revisión"
         CONFIRMED = "confirmed", "Confirmada"
@@ -29,7 +33,9 @@ class ServiceRequest(models.Model):
     problem_description = models.TextField()
     service_address = models.CharField(max_length=255, blank=True)
     preferred_date = models.DateField(null=True, blank=True)
-    preferred_time_slot = models.CharField(max_length=50, blank=True)
+    preferred_time_slot = models.CharField(
+        max_length=50, blank=True, choices=TimeSlot.choices
+    )
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.PENDING_REVIEW
     )

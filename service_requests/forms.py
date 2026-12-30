@@ -44,8 +44,10 @@ class PublicRequestForm(forms.Form):
         widget=forms.DateInput(attrs={"type": "date"}),
         label=APPLIANCE_LABELS["preferred_date"],
     )
-    preferred_time_slot = forms.CharField(
-        max_length=50, required=False, label=APPLIANCE_LABELS["preferred_time_slot"]
+    preferred_time_slot = forms.ChoiceField(
+        required=False,
+        choices=[("", "Sin preferencia")] + list(ServiceRequest.TimeSlot.choices),
+        label=APPLIANCE_LABELS["preferred_time_slot"],
     )
     data_consent = forms.BooleanField(
         required=True, label=APPLIANCE_LABELS["data_consent"]
@@ -118,8 +120,10 @@ class StaffRequestForm(forms.Form):
         widget=forms.DateInput(attrs={"type": "date"}),
         label=APPLIANCE_LABELS["preferred_date"],
     )
-    preferred_time_slot = forms.CharField(
-        max_length=50, required=False, label=APPLIANCE_LABELS["preferred_time_slot"]
+    preferred_time_slot = forms.ChoiceField(
+        required=False,
+        choices=[("", "Sin preferencia")] + list(ServiceRequest.TimeSlot.choices),
+        label=APPLIANCE_LABELS["preferred_time_slot"],
     )
 
     def clean_phone(self):
