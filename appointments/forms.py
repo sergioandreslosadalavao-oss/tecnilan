@@ -4,7 +4,7 @@ from django import forms
 from django.utils import timezone
 
 from accounts.models import User
-from .models import Appointment
+from .models import Appointment, Comment, PurchaseItem
 from .services import (
     DEFAULT_DURATION_MINUTES,
     fits_opening_hours,
@@ -37,9 +37,6 @@ class AppointmentForm(forms.ModelForm):
             "scheduled_time",
             "estimated_duration_minutes",
             "service_address",
-            "diagnosis",
-            "work_performed",
-            "recommendations",
         )
         labels = {
             "client": "Cliente",
@@ -47,12 +44,6 @@ class AppointmentForm(forms.ModelForm):
             "estimated_duration_minutes": "Duración estimada (minutos)",
             "service_address": "Dirección del servicio",
         }
-        widgets = {
-            "diagnosis": forms.Textarea(attrs={"rows": 3}),
-            "work_performed": forms.Textarea(attrs={"rows": 3}),
-            "recommendations": forms.Textarea(attrs={"rows": 3}),
-        }
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["technician"].queryset = User.objects.filter(is_active=True)
@@ -101,3 +92,52 @@ class AppointmentForm(forms.ModelForm):
         if commit:
             appointment.save()
         return appointment
+
+
+class ClosureForm(forms.ModelForm):
+    class Meta:
+        model = Appointment
+        fields = (
+            "diagnosis",
+            "work_performed",
+            "recommendations",
+            "actual_duration_minutes",
+        )
+        labels = {
+            "diagnosis": "Diagnóstico",
+            "work_performed": "Trabajo realizado",
+            "recommendations": "Recomendaciones",
+            "actual_duration_minutes": "Duración real (minutos)",
+        }
+        widgets = {
+            "diagnosis": forms.Textarea(attrs={"rows": 3}),
+            "work_performed": forms.Textarea(attrs={"rows": 3}),
+            "recommendations": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["actual_duration_minutes"].min_value = 1
+
+
+class PurchaseItemForm(forms.ModelForm):
+    class Meta:
+        model = PurchaseItem
+        fields = ("description", "quantity")
+        labels = {
+            "description": "Descripción",
+            "quantity": "Cantidad",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["quantity"].min_value = 1
+        self.fields["quantity"].initial = 1
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ("body",)
+        labels = {"body": "Comentario"}
+        widgets = {"body": forms.Textarea(attrs={"rows": 2})}

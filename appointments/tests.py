@@ -290,3 +290,130 @@ class AgendaSchedulingTests(TestCase):
         self.request.refresh_from_db()
         self.assertEqual(self.request.status, ServiceRequest.Status.DISCARDED)
         self.assertEqual(Appointment.objects.count(), 0)
+
+
+class ServiceClosureTests(TestCase):
+    def setUp(self):
+        from accounts.models import User
+
+        self.admin = User.objects.create_user(
+            "admin", password="pass12345", role=User.Role.ADMIN
+        )
+        self.tech = User.objects.create_user("tech", password="pass12345")
+        self.other_tech = User.objects.create_user("tech2", password="pass12345")
+        self.client_obj = Client.objects.create(name="Ana", phone="+573001112233")
+        self.appointment = Appointment.objects.create(
+            client=self.client_obj,
+            technician=self.tech,
+            scheduled_start=timezone.now() + timedelta(days=1),
+            estimated_duration_minutes=60,
+        )
+
+    def test_technician_sees_only_own_appointment_detail(self):
+        self.client.force_login(self.tech)
+        self.assertEqual(
+            self.client.get(f"/agenda/{self.appointment.pk}/").status_code, 200
+        )
+        self.client.force_login(self.other_tech)
+        self.assertEqual(
+            self.client.get(f"/agenda/{self.appointment.pk}/").status_code, 403
+        )
+
+    def test_admin_sees_any_appointment_detail(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(f"/agenda/{self.appointment.pk}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.client_obj.name)
+
+    def test_technician_records_service_closure_on_own_appointment(self):
+        self.client.force_login(self.tech)
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/cierre/",
+            {
+                "diagnosis": "Motor dañado",
+                "work_performed": "Cambio de motor",
+                "recommendations": "No sobrecargar",
+                "actual_duration_minutes": 90,
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.appointment.refresh_from_db()
+        self.assertEqual(self.appointment.diagnosis, "Motor dañado")
+        self.assertEqual(self.appointment.work_performed, "Cambio de motor")
+        self.assertEqual(self.appointment.recommendations, "No sobrecargar")
+        self.assertEqual(self.appointment.actual_duration_minutes, 90)
+
+    def test_technician_cannot_record_closure_on_someone_elses_appointment(self):
+        self.client.force_login(self.other_tech)
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/cierre/", {"diagnosis": "X"}
+        )
+        self.assertEqual(response.status_code, 403)
+        self.appointment.refresh_from_db()
+        self.assertEqual(self.appointment.diagnosis, "")
+
+    def test_admin_can_record_closure(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/cierre/",
+            {"diagnosis": "Compresor", "actual_duration_minutes": 45},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.appointment.refresh_from_db()
+        self.assertEqual(self.appointment.diagnosis, "Compresor")
+        self.assertEqual(self.appointment.actual_duration_minutes, 45)
+
+    def test_technician_adds_and_removes_purchase_items(self):
+        self.client.force_login(self.tech)
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/compras/",
+            {"description": "Correa", "quantity": 2},
+        )
+        self.assertEqual(response.status_code, 302)
+        item = self.appointment.purchase_items.get()
+        self.assertEqual(item.description, "Correa")
+        self.assertEqual(item.quantity, 2)
+        self.assertEqual(item.created_by, self.tech)
+
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/compras/{item.pk}/eliminar/"
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(self.appointment.purchase_items.exists())
+
+    def test_purchase_items_require_visible_appointment(self):
+        self.client.force_login(self.other_tech)
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/compras/",
+            {"description": "Correa", "quantity": 1},
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(self.appointment.purchase_items.exists())
+
+    def test_staff_comments_are_shown_with_author(self):
+        self.client.force_login(self.tech)
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/comentarios/",
+            {"body": "Se revisó el equipo"},
+        )
+        self.assertEqual(response.status_code, 302)
+        comment = self.appointment.comments.get()
+        self.assertEqual(comment.author_user, self.tech)
+        self.assertEqual(comment.body, "Se revisó el equipo")
+        response = self.client.get(f"/agenda/{self.appointment.pk}/")
+        self.assertContains(response, "Se revisó el equipo")
+
+    def test_technician_cannot_comment_on_someone_elses_appointment(self):
+        self.client.force_login(self.other_tech)
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/comentarios/", {"body": "Hola"}
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(self.appointment.comments.exists())
+
+    def test_admin_can_comment(self):
+        self.client.force_login(self.admin)
+        self.client.post(
+            f"/agenda/{self.appointment.pk}/comentarios/", {"body": "Confirmado"}
+        )
+        self.assertEqual(self.appointment.comments.get().author_user, self.admin)
