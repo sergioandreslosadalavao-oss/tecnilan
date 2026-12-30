@@ -173,6 +173,8 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 8 — Seguridad, datos y pruebas
 
+**Estado (2026-12-30):** implementada (commit 86392b2): settings de producción, portal sin caché, `/contacto/` con aviso Ley 1581, respaldo con `backup_data`, `.env.example`.
+
 **Objetivo:** cerrar los requisitos no funcionales del documento.
 
 **Conceptos:** matriz de permisos, pruebas por rol, variables de entorno, hardening, respaldos, Ley 1581 de 2012.
