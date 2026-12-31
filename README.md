@@ -85,3 +85,10 @@ Opciones gratuitas típicas: Brevo o Resend (verificar remitente) o Gmail SMTP c
 
 - `/politica-de-privacidad/` — Política de tratamiento de datos personales (Ley 1581 de 2012; contenido mínimo del Decreto 1074 de 2015). Falta completar dirección comercial del responsable antes de publicar.
 - `/terminos/` — Términos y condiciones de uso del sitio.
+
+## Ramas
+
+- `main` — base estable (producción).
+- `develop` — integración de funcionalidades terminadas.
+- `qa` — rama de pruebas/QA creada desde `develop`.
+- `feature/<nombre>` — una rama por funcionalidad o corrección, creada desde `develop`, con sus tests; se integra a `develop` y luego se valida en `qa`.
