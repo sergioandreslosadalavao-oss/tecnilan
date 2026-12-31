@@ -12,5 +12,9 @@ urlpatterns = [
     ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("contacto/", views.contact, name="contact"),
+    path(
+        "politica-de-privacidad/", views.privacy_policy, name="privacy_policy"
+    ),
+    path("terminos/", views.terms, name="terms"),
     path("", views.home, name="home"),
 ]

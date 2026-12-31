@@ -14,6 +14,7 @@ from .forms import (
     PurchaseItemForm,
 )
 from .models import Appointment, PurchaseItem
+from .notifications import send_appointment_confirmation
 
 TECHNICIAN_ALLOWED_STATUSES = {
     Appointment.Status.IN_PROGRESS,
@@ -67,6 +68,7 @@ def appointment_create(request):
         if service_request is not None:
             service_request.status = ServiceRequest.Status.CONFIRMED
             service_request.save(update_fields=["status", "updated_at"])
+        send_appointment_confirmation(appointment, request=request)
         messages.success(request, "Cita agendada correctamente.")
         return redirect("appointments:list")
     return render(

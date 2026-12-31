@@ -50,5 +50,12 @@
     {% else %}
         <p>No tienes citas registradas todavía.</p>
     {% endif %}
+    <footer>
+        <p>
+            <a href="{% url 'contact' %}">Contacto Tecnilan</a> |
+            <a href="{% url 'privacy_policy' %}">Política de privacidad</a> |
+            <a href="{% url 'terms' %}">Términos de uso</a>
+        </p>
+    </footer>
 </body>
 </html>

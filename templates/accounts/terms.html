@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Tecnilan — Términos y condiciones de uso</title>
+</head>
+<body>
+    <h1>Términos y condiciones de uso del sitio</h1>
+    <p>Última actualización: 30 de diciembre de 2026.</p>
+
+    <section>
+        <h2>1. Uso del sitio</h2>
+        <p>
+            Este sitio permite solicitar servicios técnicos de Tecnilan, consultar el
+            estado de las citas y comunicarse con la empresa. Al usarlo aceptás estos
+            términos y la <a href="{% url 'privacy_policy' %}">política de tratamiento de datos personales</a>.
+        </p>
+    </section>
+
+    <section>
+        <h2>2. Solicitudes y citas</h2>
+        <p>
+            Enviar una solicitud por la web no confirma una cita. La cita queda agendada y
+            confirmada únicamente cuando Tecnilan la asigna a un día y hora y lo comunica
+            al cliente. Los horarios de atención pueden variar y se confirman al momento
+            de agendar.
+        </p>
+    </section>
+
+    <section>
+        <h2>3. Enlace privado del cliente</h2>
+        <p>
+            Cada cliente recibe un enlace privado para ver sus citas, comentarios y la
+            lista de compras de su servicio, y para dejar comentarios. El cliente debe
+            cuidar ese enlace; si se filtra, puede pedir a Tecnilan que lo regenere.
+        </p>
+    </section>
+
+    <section>
+        <h2>4. Contenidos y pagos</h2>
+        <p>
+            La información publicada es de carácter informativo. El sitio no procesa pagos
+            en línea; las condiciones y valores del servicio se acuerdan directamente con
+            Tecnilan. Los contenidos, marcas y textos del sitio pertenecen a Tecnilan.
+        </p>
+    </section>
+
+    <section>
+        <h2>5. Responsabilidad y ley aplicable</h2>
+        <p>
+            Tecnilan procura mantener la información actualizada y el sitio disponible,
+            pero no garantiza ausencia de interrupciones. Estos términos se rigen por las
+            leyes de la República de Colombia. Para consultas escribinos a
+            <a href="mailto:jlosadaruiz@gmail.com">jlosadaruiz@gmail.com</a> o llamá al
+            <a href="tel:3188106194">3188106194</a>.
+        </p>
+    </section>
+
+    <p>
+        <a href="{% url 'service_requests:public_create' %}">Solicitar un servicio</a> |
+        <a href="{% url 'privacy_policy' %}">Política de privacidad</a> |
+        <a href="{% url 'contact' %}">Contacto</a>
+    </p>
+</body>
+</html>

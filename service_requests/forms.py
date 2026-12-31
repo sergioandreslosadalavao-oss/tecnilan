@@ -75,6 +75,9 @@ class PublicRequestForm(forms.Form):
                 "address": data["service_address"],
             },
         )
+        if data["email"] and not client.email:
+            client.email = data["email"]
+            client.save(update_fields=["email", "updated_at"])
         equipment_lookup = {
             "client": client,
             "appliance_type": data["appliance_type"],
@@ -99,6 +102,7 @@ class PublicRequestForm(forms.Form):
 class StaffRequestForm(forms.Form):
     name = forms.CharField(max_length=150, label=APPLIANCE_LABELS["name"])
     phone = forms.CharField(max_length=30, label=APPLIANCE_LABELS["phone"])
+    email = forms.EmailField(required=False, label=APPLIANCE_LABELS["email"])
     channel = forms.ChoiceField(
         choices=ServiceRequest.Channel.choices, label=APPLIANCE_LABELS["channel"]
     )
@@ -138,9 +142,13 @@ class StaffRequestForm(forms.Form):
             phone=data["phone"],
             defaults={
                 "name": data["name"],
+                "email": data["email"],
                 "address": data["service_address"],
             },
         )
+        if data["email"] and not client.email:
+            client.email = data["email"]
+            client.save(update_fields=["email", "updated_at"])
         equipment_lookup = {
             "client": client,
             "appliance_type": data["appliance_type"],

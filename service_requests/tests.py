@@ -166,3 +166,12 @@ class ContactPageTests(TestCase):
         response = self.client.get("/solicitud/")
         self.assertContains(response, "/contacto/")
         self.assertContains(response, "1581")
+
+
+class EmailCaptureTests(TestCase):
+    def test_public_form_fills_missing_client_email(self):
+        client = Client.objects.create(name="Ana", phone="+573001112233")
+        self.client.post(reverse("service_requests:public_create"), PUBLIC_DATA)
+        client.refresh_from_db()
+        self.assertEqual(client.email, "ana@example.com")
+        self.assertEqual(Client.objects.count(), 1)

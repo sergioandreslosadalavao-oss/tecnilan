@@ -12,7 +12,11 @@
         <li>Correo: <a href="mailto:jtavito14@hotmail.com">jtavito14@hotmail.com</a></li>
         <li>Facebook: Tecnilan</li>
     </ul>
-    <p><a href="{% url 'service_requests:public_create' %}">Solicitar un servicio</a></p>
+    <p>
+        <a href="{% url 'service_requests:public_create' %}">Solicitar un servicio</a> |
+        <a href="{% url 'privacy_policy' %}">Política de privacidad</a> |
+        <a href="{% url 'terms' %}">Términos de uso</a>
+    </p>
     <section>
         <h2>Tratamiento de datos personales</h2>
         <p>
@@ -23,6 +27,7 @@
         <p>
             Para conocer, actualizar, rectificar o solicitar la eliminación de tus datos,
             escríbenos a jlosadaruiz@gmail.com o jtavito14@hotmail.com.
+            Consultá la <a href="{% url 'privacy_policy' %}">política completa de tratamiento de datos</a>.
         </p>
     </section>
 </body>
