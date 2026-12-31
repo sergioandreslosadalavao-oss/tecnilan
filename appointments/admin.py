@@ -1,0 +1,39 @@
+from django.contrib import admin
+
+from .models import Appointment, Comment, PurchaseItem
+
+
+class CommentInline(admin.TabularInline):
+    model = Comment
+    extra = 0
+
+
+class PurchaseItemInline(admin.TabularInline):
+    model = PurchaseItem
+    extra = 0
+
+
+@admin.register(Appointment)
+class AppointmentAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "client",
+        "technician",
+        "scheduled_start",
+        "status",
+        "estimated_duration_minutes",
+    )
+    list_filter = ("status", "technician", "scheduled_start")
+    search_fields = ("client__name", "client__phone")
+    readonly_fields = ("created_at", "updated_at")
+    inlines = [CommentInline, PurchaseItemInline]
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display = ("id", "appointment", "author_user", "author_client", "created_at")
+
+
+@admin.register(PurchaseItem)
+class PurchaseItemAdmin(admin.ModelAdmin):
+    list_display = ("id", "appointment", "description", "quantity", "created_by")

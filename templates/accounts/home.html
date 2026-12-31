@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Tecnilan — Panel</title>
+</head>
+<body>
+    <header>
+        <h1>Panel</h1>
+        <p>{{ request.user }} — {{ request.user.get_role_display }}</p>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </header>
+
+    {% if pending_requests is not None %}
+        <section>
+            <h2>Solicitudes pendientes</h2>
+            <p>{{ pending_requests }}</p>
+        </section>
+    {% endif %}
+
+    <section>
+        <h2>Próximas citas</h2>
+        {% if appointments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Técnico</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                        <tr>
+                            <td>{{ appointment.scheduled_start }}</td>
+                            <td>{{ appointment.client.name }}</td>
+                            <td>{{ appointment.technician|default:"—" }}</td>
+                            <td>{{ appointment.get_status_display }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No hay citas registradas.</p>
+        {% endif %}
+    </section>
+</body>
+</html>
