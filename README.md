@@ -64,3 +64,24 @@ python manage.py loaddata backups/tecnilan-AAAAMMDD-HHMMSS.json
 ```
 
 En producción (Neon) usar además las ramas/restauración del panel de Neon; el comando `backup_data` sirve como respaldo lógico portable.
+
+## Correo de confirmación
+
+Al agendar una cita se envía un correo al cliente (si tiene email) con fecha, hora, técnico, dirección y su link privado. En desarrollo el backend de consola imprime el correo en la terminal; en producción configurar SMTP (variables en `.env.example`):
+
+```
+DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+DJANGO_EMAIL_HOST=...
+DJANGO_EMAIL_PORT=587
+DJANGO_EMAIL_USE_TLS=1
+DJANGO_EMAIL_HOST_USER=...
+DJANGO_EMAIL_HOST_PASSWORD=...
+DJANGO_DEFAULT_FROM_EMAIL=Tecnilan <no-reply@tudominio.com>
+```
+
+Opciones gratuitas típicas: Brevo o Resend (verificar remitente) o Gmail SMTP con contraseña de aplicación. Si el envío falla, la cita se guarda igual y el error queda en el log.
+
+## Páginas legales
+
+- `/politica-de-privacidad/` — Política de tratamiento de datos personales (Ley 1581 de 2012; contenido mínimo del Decreto 1074 de 2015). Falta completar dirección comercial del responsable antes de publicar.
+- `/terminos/` — Términos y condiciones de uso del sitio.

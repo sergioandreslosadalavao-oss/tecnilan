@@ -88,3 +88,11 @@ class TechnicianLoginView(RoleLoginView):
     success_url_name = "appointments:list"
     other_login_url_name = "login"
     other_role_label = "Administrador"
+
+
+def privacy_policy(request):
+    return render(request, "accounts/privacy_policy.html")
+
+
+def terms(request):
+    return render(request, "accounts/terms.html")

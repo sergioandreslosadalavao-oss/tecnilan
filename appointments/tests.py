@@ -582,3 +582,98 @@ class PortalSecurityTests(TestCase):
         for url in ["/", "/clientes/", "/solicitudes/", "/agenda/"]:
             response = self.client.get(url)
             self.assertEqual(response.status_code, 302, url)
+
+
+class AppointmentEmailTests(TestCase):
+    def setUp(self):
+        from django.core import mail
+        from accounts.models import User
+        from service_requests.models import ServiceRequest
+
+        self.mail = mail
+        self.admin = User.objects.create_user(
+            "admin", password="pass12345", role=User.Role.ADMIN
+        )
+        self.tech = User.objects.create_user("tech", password="pass12345")
+        self.client_obj = Client.objects.create(
+            name="Ana", phone="+573001112233", email="ana@example.com"
+        )
+        self.request = ServiceRequest.objects.create(
+            client=self.client_obj,
+            channel=ServiceRequest.Channel.CALL,
+            problem_description="No enfría",
+        )
+        self.client.force_login(self.admin)
+
+    def _payload(self, **overrides):
+        data = {
+            "client": self.client_obj.pk,
+            "technician": self.tech.pk,
+            "scheduled_date": "2026-12-28",
+            "scheduled_time": "08:00",
+            "estimated_duration_minutes": 60,
+            "service_address": "Calle 1",
+        }
+        data.update(overrides)
+        return data
+
+    def test_confirmation_email_is_sent_with_portal_link(self):
+        from django.core import mail
+
+        with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            self.client.post(
+                f"/agenda/nueva/?solicitud={self.request.pk}", self._payload()
+            )
+            self.assertEqual(len(mail.outbox), 1)
+            email = mail.outbox[0]
+            self.assertEqual(email.to, ["ana@example.com"])
+            self.assertIn("Cita confirmada", email.subject)
+            self.assertIn("28/12/2026", email.body)
+            self.assertIn(
+                f"/mi-servicio/{self.client_obj.access_token}/", email.body
+            )
+
+    def test_no_email_is_sent_without_client_email(self):
+        from django.core import mail
+
+        self.client_obj.email = ""
+        self.client_obj.save()
+        with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            self.client.post("/agenda/nueva/", self._payload())
+            self.assertEqual(len(mail.outbox), 0)
+
+    def test_email_failure_does_not_block_scheduling(self):
+        from unittest import mock
+
+        with mock.patch(
+            "appointments.notifications.send_mail", side_effect=RuntimeError("smtp caido")
+        ):
+            response = self.client.post("/agenda/nueva/", self._payload())
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Appointment.objects.count(), 1)
+
+
+class LegalPagesTests(TestCase):
+    def test_privacy_policy_page_has_required_sections(self):
+        response = self.client.get("/politica-de-privacidad/")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        for text in [
+            "Ley 1581 de 2012",
+            "3188106194",
+            "jlosadaruiz@gmail.com",
+            "Derechos",
+            "seguridad",
+            "vigencia",
+        ]:
+            self.assertIn(text, content)
+
+    def test_terms_page_exists(self):
+        response = self.client.get("/terminos/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Términos")
+
+    def test_public_form_links_policy_and_terms(self):
+        response = self.client.get("/solicitud/")
+        self.assertContains(response, "/politica-de-privacidad/")
+        self.assertContains(response, "/terminos/")
