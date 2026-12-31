@@ -16,7 +16,7 @@ APPLIANCE_LABELS = {
     "problem_description": "Cuéntanos qué pasa con el electrodoméstico",
     "service_address": "Dirección del servicio",
     "preferred_date": "Fecha preferida",
-    "preferred_time_slot": "Franja horaria preferida",
+    "preferred_time_slot": "Horario preferido",
     "channel": "Canal de contacto",
     "data_consent": "Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012.",
 }
@@ -44,8 +44,10 @@ class PublicRequestForm(forms.Form):
         widget=forms.DateInput(attrs={"type": "date"}),
         label=APPLIANCE_LABELS["preferred_date"],
     )
-    preferred_time_slot = forms.CharField(
-        max_length=50, required=False, label=APPLIANCE_LABELS["preferred_time_slot"]
+    preferred_time_slot = forms.ChoiceField(
+        required=False,
+        choices=[("", "Sin preferencia")] + list(ServiceRequest.TimeSlot.choices),
+        label=APPLIANCE_LABELS["preferred_time_slot"],
     )
     data_consent = forms.BooleanField(
         required=True, label=APPLIANCE_LABELS["data_consent"]
@@ -118,8 +120,10 @@ class StaffRequestForm(forms.Form):
         widget=forms.DateInput(attrs={"type": "date"}),
         label=APPLIANCE_LABELS["preferred_date"],
     )
-    preferred_time_slot = forms.CharField(
-        max_length=50, required=False, label=APPLIANCE_LABELS["preferred_time_slot"]
+    preferred_time_slot = forms.ChoiceField(
+        required=False,
+        choices=[("", "Sin preferencia")] + list(ServiceRequest.TimeSlot.choices),
+        label=APPLIANCE_LABELS["preferred_time_slot"],
     )
 
     def clean_phone(self):
