@@ -13,7 +13,7 @@ Branch: `feature/tecnilan-mvp` | Test runner: `.venv/bin/python manage.py test` 
 - **S6 — Cierre del servicio.** Al terminar, el técnico registra diagnóstico, trabajo realizado, recomendaciones y duración real, y deja la lista de lo que se necesitó comprar: "dejan una lista de lo que se se nescesito comprar".
 - **S7 — Lista de compras visible por el cliente.** El cliente mira la lista y comprueba que lo que pidió se añadió a su servicio; no la edita. "si, alcanza con lo que vea".
 - **S8 — Comentarios.** Se pueden añadir comentarios al servicio y "si, los pueden ver todo el mundo" (admin, técnico y cliente).
-- **S9 — Agenda configurable (diferida).** Días y horarios de atención, duraciones y márgenes se implementan como configuración editable con valores provisionales. "eso lo podriamos dejar para despues? es lo unico que me falta por preguntar". También quedan diferidos: catálogo de servicios y tipos de electrodoméstico, modalidad de WhatsApp y reportes.
+- **S9 — Agenda configurable.** Horario de atención definido: lunes a viernes 07:00–12:00 y 14:00–18:00; sábados 08:00–13:00; domingo cerrado (hora Colombia, `America/Bogota`). Se implementa como configuración editable por el admin. Duraciones y márgenes siguen pendientes. Siguen diferidos: catálogo de servicios y tipos de electrodoméstico, modalidad de WhatsApp y reportes. "eso lo podriamos dejar para despues? es lo unico que me falta por preguntar".
 - **S10 — Costo $0 y stack.** Infraestructura gratis: "como este es un proyecto nescesito que planteemos soluciones que no cuesten dinero". Stack: Django 5.2 + HTMX + PostgreSQL (Neon free) en Render free. Sin Tailwind: "los estilos mas adelante los modificamos, ya que nome convence el tailwind". HTML plano por ahora.
 - **S11 — Aprendizaje.** El proyecto es para aprender: "nescesesito que me ayudes tambien generando el plan de trabajo mio para que yo aprenda tambien, ya que este proyecto es para aprender". Guía en `docs/PLAN_DE_TRABAJO.md`.
 
@@ -22,7 +22,7 @@ Branch: `feature/tecnilan-mvp` | Test runner: `.venv/bin/python manage.py test` 
 | ID | Specs | Route | Status | Commit / evidence |
 |----|-------|-------|--------|-------------------|
 | T1 — Esqueleto Django, modelos base (User, Client, Equipment, ServiceRequest, Appointment, Comment, PurchaseItem), login del personal, panel mínimo y tests | S1, S3, S4 | inline | done | 669df47 — 13 tests GREEN |
-| T2 — CRUD de clientes y equipos en el panel (solo admin) | S1, S3 | inline | pending | |
+| T2 — CRUD de clientes y equipos en el panel (solo admin) | S1, S3 | inline | done | 5b60b72 — listado/búsqueda, detalle, alta/edición, baja lógica, equipos; 20 tests GREEN |
 | T3 — Solicitudes: alta manual del admin + formulario público web + token | S2, S3, S4 | inline | pending | |
 | T4 — Agenda: confirmar solicitud → cita, técnico, conflicto de horario, permisos, estados | S4, S5, S9 | inline | pending | |
 | T5 — Cierre técnico: diagnóstico, trabajo, recomendaciones, duración real, lista de compras, comentarios | S6, S8 | inline | pending | |
@@ -40,3 +40,4 @@ Branch: `feature/tecnilan-mvp` | Test runner: `.venv/bin/python manage.py test` 
 - L4 (2026-12-24): "no, la cita no queda agendada al instante, el admin tiene que agendar y confirmar la cita."
 - L5 (2026-12-24): "suena bien, si hagamsolo" (ficha `Equipo` aparte); "por ahora dejemos a jesus tambien con el rol de administrador"; "diria que se ve major el modelo simplificado"; "solo el admin, ya que el admin recibe las llamadas de las personas que no puedan navegarse bien por la web,"; "si, alcanza con lo que vea"; "si, los pueden ver todo el mundo"; "eso lo podriamos dejar para despues? es lo unico que me falta por preguntar".
 - L6 (2026-12-24): "si, claro, nescesesito que me ayudes tambien generando el plan de trabajo mio para que yo aprenda tambien, ya que este proyecto es para aprender". Implementado T1: proyecto Django 5.2.20, apps accounts/clients/service_requests/appointments, login de personal, admin, 13 pruebas en verde. Plan de aprendizaje en `docs/PLAN_DE_TRABAJO.md`.
+- L7 (2026-12-29): "a otra cosa, antes de continuar, ya me pasaron los horarios, los horarios son De 7 a12 De 2 a 6,Lunes a viernes,Sábados de 8 a 1 pm". Horario confirmado: lun–vie 07:00–12:00 y 14:00–18:00; sáb 08:00–13:00; dom cerrado. Revisión del repo: T2 (CRUD clientes/equipos) implementado en el árbol de trabajo sin commitear, 20 tests en verde; 2 templates con HTML malformado (`client_list.html` línea 8, `client_detail.html` línea 5).

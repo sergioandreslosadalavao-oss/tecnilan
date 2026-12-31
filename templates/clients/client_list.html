@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Tecnilan — Clientes</title>
+</head>
+<body>
+    <header>
+        <h1>Clientes</h1>
+        <nav><a href="{% url 'home' %}">Panel</a> | <a href="{% url 'clients:create' %}">Nuevo cliente</a></nav>
+    </header>
+    {% if messages %}{% for message in messages %}<p>{{ message }}</p>{% endfor %}{% endif %}
+    <form method="get">
+        <label for="id_q">Buscar por nombre o teléfono</label>
+        <input id="id_q" type="search" name="q" value="{{ query }}">
+        <button type="submit">Buscar</button>
+        {% if query %}<a href="{% url 'clients:list' %}">Limpiar</a>{% endif %}
+    </form>
+    {% if clients %}
+        <table>
+            <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+                {% for client in clients %}
+                    <tr>
+                        <td>{{ client.name }}</td><td>{{ client.phone }}</td><td>{{ client.email|default:"—" }}</td>
+                        <td>{% if client.active %}Activo{% else %}Inactivo{% endif %}</td>
+                        <td><a href="{% url 'clients:detail' client.pk %}">Ver</a> | <a href="{% url 'clients:edit' client.pk %}">Editar</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No se encontraron clientes.</p>
+    {% endif %}
+</body>
+</html>

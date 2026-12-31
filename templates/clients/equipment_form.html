@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Tecnilan — {{ title }}</title>
+</head>
+<body>
+    <h1>{{ title }}: {{ client.name }}</h1>
+    <p><a href="{% url 'clients:detail' client.pk %}">Volver al cliente</a></p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+    </form>
+</body>
+</html>

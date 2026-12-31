@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Tecnilan — {{ client.name }}</title>
+</head>
+<body>
+    <header>
+        <h1>{{ client.name }}</h1>
+        <nav><a href="{% url 'clients:list' %}">Clientes</a> | <a href="{% url 'clients:edit' client.pk %}">Editar cliente</a></nav>
+    </header>
+    {% if messages %}{% for message in messages %}<p>{{ message }}</p>{% endfor %}{% endif %}
+    {% if not client.active %}<p><strong>Cliente inactivo</strong></p>{% endif %}
+    <dl>
+        <dt>Teléfono</dt><dd>{{ client.phone }}</dd>
+        <dt>Teléfono alternativo</dt><dd>{{ client.alt_phone|default:"—" }}</dd>
+        <dt>Correo</dt><dd>{{ client.email|default:"—" }}</dd>
+        <dt>Dirección</dt><dd>{{ client.address|default:"—" }}</dd>
+        <dt>Ciudad / barrio</dt><dd>{{ client.city|default:"—" }} / {{ client.neighborhood|default:"—" }}</dd>
+        <dt>Canal preferido</dt><dd>{{ client.get_preferred_channel_display }}</dd>
+        <dt>Notas internas</dt><dd>{{ client.internal_notes|default:"—" }}</dd>
+    </dl>
+    {% if client.active %}
+        <form method="post" action="{% url 'clients:deactivate' client.pk %}">
+            {% csrf_token %}
+            <button type="submit">Desactivar cliente</button>
+        </form>
+    {% endif %}
+    <section>
+        <h2>Equipos</h2>
+        <p><a href="{% url 'clients:equipment_create' client.pk %}">Agregar equipo</a></p>
+        <ul>
+            {% for equipment in client.equipment.all %}
+                <li>{{ equipment }}{% if equipment.serial_number %} — Serie: {{ equipment.serial_number }}{% endif %} — <a href="{% url 'clients:equipment_edit' client.pk equipment.pk %}">Editar</a></li>
+            {% empty %}<li>Este cliente todavía no tiene equipos.</li>
+            {% endfor %}
+        </ul>
+    </section>
+</body>
+</html>
