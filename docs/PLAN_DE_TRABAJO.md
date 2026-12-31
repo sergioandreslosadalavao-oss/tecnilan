@@ -2,6 +2,24 @@
 
 Este documento es tu guía personal para aprender mientras construimos el sistema. Cada fase indica el objetivo, los conceptos que vas a practicar, el entregable y un ejercicio que haces tú. El detalle técnico de especificaciones y tareas vive en `odd/tasks/tecnilan-mvp.md`.
 
+## Estado general (2026-12-30)
+
+| Fase | Tema | Código | Ejercicio tuyo |
+|------|------|--------|----------------|
+| 0 | Esqueleto | Completada | — |
+| 1 | Fundamentos de Django | Base lista (Fase 0) | pendiente |
+| 2 | Clientes y equipos | Implementada | pendiente |
+| 3 | Solicitudes | Implementada | pendiente |
+| 4 | Agenda y citas | Implementada | pendiente |
+| 5 | Trabajo técnico y cierre | Implementada | pendiente |
+| 6 | Vista del cliente (token) | Implementada | pendiente |
+| 7 | Configuración y catálogo | Parcial (falta catálogo) | pendiente |
+| 8 | Seguridad, datos y pruebas | Implementada (+ login por rol, correo, legales) | pendiente |
+| 9 | Despliegue sin costo | Pendiente | pendiente |
+| 10 | WhatsApp (opcional) | Pendiente | pendiente |
+
+**Siguiente trabajo acordado:** actualización de documentación (hecha) y después **frontend/estilos**. El repositorio está en https://github.com/sergioandreslosadalavao-oss/tecnilan con ramas `main` (estable), `develop` (integración), `qa` (pruebas) y `feature/<nombre>` por funcionalidad.
+
 ## Cómo trabajamos
 
 1. **Una fase a la vez.** No se avanza a la siguiente hasta que la actual esté terminada y entendida.
@@ -33,6 +51,8 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 1 — Fundamentos de Django
 
+**Estado:** base de código lista (Fase 0); falta tu ejercicio y tu resumen.
+
 **Objetivo:** entender el recorrido de una petición: URL → vista → plantilla, y cómo el ORM habla con la base.
 
 **Conceptos:** proyecto vs. app, `settings.py`, `urls.py`, vistas, plantillas, ORM, migraciones, admin, shell.
@@ -52,7 +72,7 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 2 — Clientes y equipos (CRUD del panel)
 
-**Estado: IMPLEMENTADA (revisión 2026-12-29).** Se añadieron listado y búsqueda por nombre/teléfono, detalle, alta/edición de clientes, alta/edición de equipos en el detalle y desactivación lógica del cliente. El acceso se limita a usuarios autenticados con rol admin (o superusuario); la desactivación conserva equipos e historial. Hay pruebas de acceso por rol, validación de teléfono duplicado y operaciones del CRUD.
+**Estado: IMPLEMENTADA (commit 5ca40a3).** Se añadieron listado y búsqueda por nombre/teléfono, detalle, alta/edición de clientes, alta/edición de equipos en el detalle y desactivación lógica del cliente. El acceso se limita a usuarios autenticados con rol admin (o superusuario); la desactivación conserva equipos e historial. Hay pruebas de acceso por rol, validación de teléfono duplicado y operaciones del CRUD.
 
 **Objetivo:** listar, buscar, crear, editar y desactivar clientes y equipos desde el panel interno.
 
@@ -72,7 +92,7 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 3 — Solicitudes (manual y web)
 
-**Estado (2026-12-29):** implementada (commit 8136734): formulario público `/solicitud/`, alta manual del admin `/solicitudes/nueva/`, listado `/solicitudes/`, consentimiento Ley 1581 y teléfono normalizado. La vista del cliente con token es la Fase 6.
+**Estado (2026-12-30):** implementada (commit d78f9dc): formulario público `/solicitud/`, alta manual del admin `/solicitudes/nueva/`, listado `/solicitudes/`, consentimiento Ley 1581 y teléfono normalizado. La vista del cliente con token es la Fase 6.
 
 **Objetivo:** registrar solicitudes desde llamada/WhatsApp (lo hace el admin) y desde un formulario público web (lo hace el cliente).
 
@@ -93,7 +113,7 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 4 — Agenda y citas
 
-**Estado (2026-12-30):** implementada (commit 4ce10ca): agenda con permisos admin/técnico, cita desde solicitud (confirma la solicitud), validación de horario de apertura y cruces por técnico, cancelar/editar solo admin, técnico solo cambia estado de sus citas.
+**Estado (2026-12-30):** implementada (commit 89e0387): agenda con permisos admin/técnico, cita desde solicitud (confirma la solicitud), validación de horario de apertura y cruces por técnico, cancelar/editar solo admin, técnico solo cambia estado de sus citas.
 
 **Objetivo:** que el admin convierta una solicitud en cita confirmada, asigne técnico y controle la agenda.
 
@@ -115,6 +135,8 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 5 — Trabajo técnico y cierre
 
+**Estado (2026-12-30):** implementada (commit 98d4ea1): detalle `/agenda/<pk>/`, cierre editable por admin o técnico asignado, lista de compras y comentarios con autor.
+
 **Objetivo:** que el técnico documente el servicio y registre lo que hay que comprar.
 
 **Conceptos:** formsets, campos de solo escritura/lectura, restricciones de integridad, comentarios con autoría polimórfica (usuario o cliente).
@@ -134,7 +156,7 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 6 — Vista del cliente (link privado)
 
-**Estado (2026-12-30):** implementada (commit d94fe1d): portal del cliente por token en `/mi-servicio/<token>/`, solo lectura + comentarios, regeneración de link desde el detalle del cliente.
+**Estado (2026-12-30):** implementada (commit de6b863): portal del cliente por token en `/mi-servicio/<token>/`, solo lectura + comentarios, regeneración de link desde el detalle del cliente.
 
 **Objetivo:** que el cliente consulte sus citas, comentarios y lista de compras sin contraseña.
 
@@ -154,7 +176,7 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 7 — Configuración y catálogo
 
-**Estado parcial (2026-12-30):** horario de apertura implementado y editable en `/admin/` (modelo `OpeningHours`: lun–vie 07:00–12:00 y 14:00–18:00, sáb 08:00–13:00). Duraciones y márgenes configurables en `/admin/` → *Configuración de agenda* (`AgendaConfig`, commit 41804fd, duración por defecto 60 min, margen 0 min). Falta el catálogo de servicios/tipos de electrodoméstico.
+**Estado parcial (2026-12-30):** horario de apertura implementado y editable en `/admin/` (modelo `OpeningHours`, commit 9295df4: lun–vie 07:00–12:00 y 14:00–18:00, sáb 08:00–13:00). Duraciones y márgenes configurables en `/admin/` → *Configuración de agenda* (`AgendaConfig`, commit 9267101, duración por defecto 60 min, margen 0 min). Falta el catálogo de servicios/tipos de electrodoméstico.
 
 **Objetivo:** dejar configurables los datos que decidimos aplazar (horarios, duraciones, márgenes, catálogo de servicios y tipos de electrodoméstico).
 
@@ -173,7 +195,7 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 8 — Seguridad, datos y pruebas
 
-**Estado (2026-12-30):** implementada (commit 86392b2): settings de producción, portal sin caché, `/contacto/` con aviso Ley 1581, respaldo con `backup_data`, `.env.example`.
+**Estado (2026-12-30):** implementada (commit 5f21755): settings de producción, portal sin caché, `/contacto/` con aviso Ley 1581, respaldo con `backup_data`, `.env.example`. Añadidos posteriores: login separado por rol (`/login/` admin y `/login/tecnico/`, commit 5d3440d), correo de confirmación de cita con Gmail SMTP (commits 9ddad7d y 337e3c4) y páginas `/politica-de-privacidad/` (Ley 1581 de 2012) y `/terminos/`. Suite: 91 pruebas en verde.
 
 **Objetivo:** cerrar los requisitos no funcionales del documento.
 
@@ -194,6 +216,8 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 9 — Despliegue sin costo
 
+**Estado:** pendiente (T9).
+
 **Objetivo:** publicar el sistema en internet gastando 0.
 
 **Conceptos:** WSGI y gunicorn, archivos estáticos, variables de entorno, PostgreSQL gestionado, plataforma como servicio (Render), dominio y HTTPS.
@@ -211,6 +235,8 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 ---
 
 ## Fase 10 — WhatsApp (opcional, al final)
+
+**Estado:** pendiente (T10).
 
 **Objetivo:** recibir mensajes del número empresarial mediante la API oficial (Meta Cloud API) sin costo.
 
