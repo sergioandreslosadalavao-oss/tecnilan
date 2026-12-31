@@ -95,3 +95,15 @@ class RoleLoginTests(TestCase):
         self.assertContains(admin_page, reverse("technician_login"))
         tech_page = self.client.get(reverse("technician_login"))
         self.assertContains(tech_page, reverse("login"))
+
+
+class TestEmailCommandTests(TestCase):
+    def test_command_sends_test_email(self):
+        from django.core import mail
+        from django.core.management import call_command
+
+        with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            call_command("send_test_email", "destino@example.com")
+            self.assertEqual(len(mail.outbox), 1)
+            self.assertEqual(mail.outbox[0].to, ["destino@example.com"])
+            self.assertIn("Prueba de correo", mail.outbox[0].subject)
