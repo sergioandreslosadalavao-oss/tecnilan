@@ -9,7 +9,10 @@
         <h1>Panel</h1>
         <p>{{ request.user }} — {{ request.user.get_role_display }}</p>
         {% if request.user.can_manage_agenda %}
-            <nav><a href="{% url 'clients:list' %}">Clientes</a></nav>
+            <nav>
+                <a href="{% url 'clients:list' %}">Clientes</a> |
+                <a href="{% url 'service_requests:list' %}">Solicitudes</a>
+            </nav>
         {% endif %}
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}

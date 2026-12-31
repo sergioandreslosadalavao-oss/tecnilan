@@ -1,22 +1,12 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from accounts.decorators import admin_required
+
 from .forms import ClientForm, EquipmentForm
 from .models import Client, Equipment
-
-
-def admin_required(view_func):
-    @login_required
-    def wrapped(request, *args, **kwargs):
-        if not request.user.can_manage_agenda():
-            raise PermissionDenied
-        return view_func(request, *args, **kwargs)
-
-    return wrapped
 
 
 @admin_required

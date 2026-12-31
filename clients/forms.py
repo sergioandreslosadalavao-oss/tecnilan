@@ -2,6 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from .models import Client, Equipment
+from .services import normalize_phone
 
 
 class ClientForm(forms.ModelForm):
@@ -25,6 +26,12 @@ class ClientForm(forms.ModelForm):
         widgets = {
             "internal_notes": forms.Textarea(attrs={"rows": 4}),
         }
+
+    def clean_phone(self):
+        phone = normalize_phone(self.cleaned_data.get("phone"))
+        if not phone:
+            raise ValidationError("El teléfono es obligatorio.")
+        return phone
 
     def validate_unique(self):
         try:

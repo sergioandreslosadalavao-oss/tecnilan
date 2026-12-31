@@ -40,6 +40,8 @@ class ServiceRequest(models.Model):
         blank=True,
         related_name="service_requests_created",
     )
+    data_consent = models.BooleanField(default=False)
+    data_consent_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

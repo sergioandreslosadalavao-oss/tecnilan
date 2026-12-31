@@ -1,3 +1,40 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import redirect, render
 
-# Create your views here.
+from accounts.decorators import admin_required
+from .forms import PublicRequestForm, StaffRequestForm
+from .models import ServiceRequest
+
+
+def public_create(request):
+    form = PublicRequestForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("service_requests:public_sent")
+    return render(request, "service_requests/public_form.html", {"form": form})
+
+
+def public_sent(request):
+    return render(request, "service_requests/public_sent.html")
+
+
+@admin_required
+def request_list(request):
+    requests = ServiceRequest.objects.select_related("client", "equipment")
+    return render(
+        request, "service_requests/request_list.html", {"requests": requests}
+    )
+
+
+@admin_required
+def request_create(request):
+    form = StaffRequestForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save(user=request.user)
+        messages.success(request, "Solicitud registrada correctamente.")
+        return redirect("service_requests:list")
+    return render(
+        request,
+        "service_requests/request_form.html",
+        {"form": form, "title": "Registrar solicitud"},
+    )
