@@ -4,10 +4,11 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("login/", views.AdminLoginView.as_view(), name="login"),
     path(
-        "login/",
-        auth_views.LoginView.as_view(template_name="accounts/login.html"),
-        name="login",
+        "login/tecnico/",
+        views.TechnicianLoginView.as_view(),
+        name="technician_login",
     ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("contacto/", views.contact, name="contact"),
