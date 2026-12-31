@@ -30,3 +30,7 @@ def home(request):
         "accounts/home.html",
         {"pending_requests": pending_requests, "appointments": appointments},
     )
+
+
+def contact(request):
+    return render(request, "accounts/contact.html")

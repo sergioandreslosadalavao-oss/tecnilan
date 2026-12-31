@@ -570,3 +570,15 @@ class AgendaConfigTests(TestCase):
         self.assertFalse(
             has_schedule_conflict(tech, start + timedelta(minutes=120))
         )
+
+
+class PortalSecurityTests(TestCase):
+    def test_portal_response_is_not_cached(self):
+        client_obj = Client.objects.create(name="Ana", phone="+573001112233")
+        response = self.client.get(f"/mi-servicio/{client_obj.access_token}/")
+        self.assertIn("no-store", response["Cache-Control"])
+
+    def test_staff_pages_require_login(self):
+        for url in ["/", "/clientes/", "/solicitudes/", "/agenda/"]:
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 302, url)
