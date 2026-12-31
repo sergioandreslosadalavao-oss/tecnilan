@@ -7,8 +7,13 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_required
 from service_requests.models import ServiceRequest
-from .forms import AppointmentForm
-from .models import Appointment
+from .forms import (
+    AppointmentForm,
+    ClosureForm,
+    CommentForm,
+    PurchaseItemForm,
+)
+from .models import Appointment, PurchaseItem
 
 TECHNICIAN_ALLOWED_STATUSES = {
     Appointment.Status.IN_PROGRESS,
@@ -120,3 +125,94 @@ def appointment_status(request, pk):
     appointment.save(update_fields=["status", "updated_at"])
     messages.success(request, "Estado actualizado.")
     return redirect("appointments:list")
+
+
+def _visible_appointment(request, pk):
+    appointment = get_object_or_404(
+        Appointment.objects.select_related("client", "technician", "equipment"), pk=pk
+    )
+    if not request.user.can_manage_agenda():
+        if appointment.technician_id != request.user.pk:
+            raise PermissionDenied
+    return appointment
+
+
+@login_required
+def appointment_detail(request, pk):
+    appointment = _visible_appointment(request, pk)
+    is_admin = request.user.can_manage_agenda()
+    return render(
+        request,
+        "appointments/appointment_detail.html",
+        {
+            "appointment": appointment,
+            "is_admin": is_admin,
+            "closure_form": ClosureForm(instance=appointment),
+            "purchase_form": PurchaseItemForm(),
+            "comment_form": CommentForm(),
+            "can_edit": is_admin
+            or appointment.status != Appointment.Status.CANCELLED,
+        },
+    )
+
+
+@login_required
+@require_POST
+def appointment_closure(request, pk):
+    appointment = _visible_appointment(request, pk)
+    if (
+        not request.user.can_manage_agenda()
+        and appointment.status == Appointment.Status.CANCELLED
+    ):
+        raise PermissionDenied
+    form = ClosureForm(request.POST, instance=appointment)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Cierre del servicio guardado.")
+    else:
+        messages.error(request, "Revisa los datos del cierre del servicio.")
+    return redirect("appointments:detail", pk=appointment.pk)
+
+
+@login_required
+@require_POST
+def purchase_add(request, pk):
+    appointment = _visible_appointment(request, pk)
+    if appointment.status == Appointment.Status.CANCELLED:
+        raise PermissionDenied
+    form = PurchaseItemForm(request.POST)
+    if form.is_valid():
+        item = form.save(commit=False)
+        item.appointment = appointment
+        item.created_by = request.user
+        item.save()
+        messages.success(request, "Ítem agregado a la lista de compras.")
+    else:
+        messages.error(request, "Ítem inválido.")
+    return redirect("appointments:detail", pk=appointment.pk)
+
+
+@login_required
+@require_POST
+def purchase_delete(request, pk, item_pk):
+    appointment = _visible_appointment(request, pk)
+    item = get_object_or_404(PurchaseItem, pk=item_pk, appointment=appointment)
+    item.delete()
+    messages.success(request, "Ítem eliminado.")
+    return redirect("appointments:detail", pk=appointment.pk)
+
+
+@login_required
+@require_POST
+def comment_add(request, pk):
+    appointment = _visible_appointment(request, pk)
+    form = CommentForm(request.POST)
+    if form.is_valid():
+        comment = form.save(commit=False)
+        comment.appointment = appointment
+        comment.author_user = request.user
+        comment.save()
+        messages.success(request, "Comentario agregado.")
+    else:
+        messages.error(request, "El comentario no puede estar vacío.")
+    return redirect("appointments:detail", pk=appointment.pk)
