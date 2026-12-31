@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Appointment, Comment, PurchaseItem
+from .models import Appointment, Comment, OpeningHours, PurchaseItem
 
 
 class CommentInline(admin.TabularInline):
@@ -37,3 +37,10 @@ class CommentAdmin(admin.ModelAdmin):
 @admin.register(PurchaseItem)
 class PurchaseItemAdmin(admin.ModelAdmin):
     list_display = ("id", "appointment", "description", "quantity", "created_by")
+
+
+@admin.register(OpeningHours)
+class OpeningHoursAdmin(admin.ModelAdmin):
+    list_display = ("weekday", "opens_at", "closes_at")
+    list_filter = ("weekday",)
+    ordering = ("weekday", "opens_at")

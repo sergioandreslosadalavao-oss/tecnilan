@@ -148,6 +148,8 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 7 — Configuración y catálogo
 
+**Estado parcial (2026-12-29):** horario de apertura implementado y editable en `/admin/` (modelo `OpeningHours`: lun–vie 07:00–12:00 y 14:00–18:00, sáb 08:00–13:00). Faltan duraciones, márgenes y catálogo.
+
 **Objetivo:** dejar configurables los datos que decidimos aplazar (horarios, duraciones, márgenes, catálogo de servicios y tipos de electrodoméstico).
 
 **Conceptos:** modelos de configuración, admin, valores por defecto, permisos.
