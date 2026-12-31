@@ -6,6 +6,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from clients.models import Client
+from service_requests.models import ServiceRequest
 from .models import Appointment, Comment, OpeningHours, PurchaseItem
 from .services import is_within_opening_hours
 
@@ -104,3 +105,188 @@ class OpeningHoursTests(TestCase):
                     opens_at=time(12, 0),
                     closes_at=time(11, 0),
                 )
+
+
+class AgendaServiceTests(TestCase):
+    def setUp(self):
+        self.client_obj = Client.objects.create(name="Ana", phone="+573001112233")
+
+    def test_conflict_detects_overlapping_appointment_for_same_technician(self):
+        from accounts.models import User
+        from .services import has_schedule_conflict
+
+        tech = User.objects.create_user("tech", password="pass12345")
+        start = datetime(2026, 12, 28, 8, 0, tzinfo=BOGOTA)
+        Appointment.objects.create(
+            client=self.client_obj,
+            technician=tech,
+            scheduled_start=start,
+            estimated_duration_minutes=60,
+        )
+        self.assertTrue(has_schedule_conflict(tech, start + timedelta(minutes=30), 60))
+        self.assertFalse(has_schedule_conflict(tech, start + timedelta(minutes=60), 60))
+
+    def test_cancelled_appointment_does_not_block_the_slot(self):
+        from accounts.models import User
+        from .services import has_schedule_conflict
+
+        tech = User.objects.create_user("tech", password="password")
+        start = datetime(2026, 12, 28, 8, 0, tzinfo=BOGOTA)
+        Appointment.objects.create(
+            client=self.client_obj,
+            technician=tech,
+            scheduled_start=start,
+            estimated_duration_minutes=60,
+            status=Appointment.Status.CANCELLED,
+        )
+        self.assertFalse(has_schedule_conflict(tech, start, 60))
+
+    def test_duration_must_fit_inside_the_opening_block(self):
+        from .services import fits_opening_hours
+
+        self.assertTrue(
+            fits_opening_hours(datetime(2026, 12, 28, 11, 30, tzinfo=BOGOTA), 30)
+        )
+        self.assertFalse(
+            fits_opening_hours(datetime(2026, 12, 28, 11, 30, tzinfo=BOGOTA), 60)
+        )
+
+
+class AgendaPermissionTests(TestCase):
+    def setUp(self):
+        from accounts.models import User
+
+        self.admin = User.objects.create_user(
+            "admin", password="pass12345", role=User.Role.ADMIN
+        )
+        self.tech = User.objects.create_user("tech", password="pass12345")
+        self.other_tech = User.objects.create_user("tech2", password="pass12345")
+        self.client_obj = Client.objects.create(name="Ana", phone="+573001112233")
+        self.start = timezone.now() + timedelta(days=1)
+        self.appointment = Appointment.objects.create(
+            client=self.client_obj,
+            technician=self.tech,
+            scheduled_start=self.start,
+            estimated_duration_minutes=60,
+        )
+
+    def test_admin_only_agenda_actions_reject_technician(self):
+        self.client.force_login(self.tech)
+        self.assertEqual(self.client.get("/agenda/nueva/").status_code, 403)
+        self.assertEqual(
+            self.client.get(f"/agenda/{self.appointment.pk}/editar/").status_code, 403
+        )
+        self.assertEqual(
+            self.client.post(f"/agenda/{self.appointment.pk}/cancelar/").status_code, 403
+        )
+
+    def test_technician_sees_only_own_appointments(self):
+        other = Appointment.objects.create(
+            client=self.client_obj,
+            technician=self.other_tech,
+            scheduled_start=self.start + timedelta(hours=2),
+        )
+        self.client.force_login(self.tech)
+        response = self.client.get("/agenda/")
+        self.assertContains(response, f"/agenda/{self.appointment.pk}/estado/")
+        self.assertNotContains(response, f"/agenda/{other.pk}/estado/")
+
+    def test_technician_can_change_status_of_own_appointment(self):
+        self.client.force_login(self.tech)
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/estado/",
+            {"status": Appointment.Status.IN_PROGRESS},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.appointment.refresh_from_db()
+        self.assertEqual(self.appointment.status, Appointment.Status.IN_PROGRESS)
+
+    def test_technician_cannot_change_status_of_someone_elses_appointment(self):
+        self.client.force_login(self.other_tech)
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/estado/",
+            {"status": Appointment.Status.DONE},
+        )
+        self.assertEqual(response.status_code, 403)
+        self.appointment.refresh_from_db()
+        self.assertEqual(self.appointment.status, Appointment.Status.WAITING)
+
+    def test_technician_cannot_cancel_or_reschedule(self):
+        self.client.force_login(self.tech)
+        response = self.client.post(
+            f"/agenda/{self.appointment.pk}/estado/",
+            {"status": Appointment.Status.CANCELLED},
+        )
+        self.assertEqual(response.status_code, 403)
+
+
+class AgendaSchedulingTests(TestCase):
+    def setUp(self):
+        from accounts.models import User
+        from service_requests.models import ServiceRequest
+
+        self.admin = User.objects.create_user(
+            "admin", password="pass12345", role=User.Role.ADMIN
+        )
+        self.tech = User.objects.create_user("tech", password="pass12345")
+        self.client_obj = Client.objects.create(name="Ana", phone="+573001112233")
+        self.request = ServiceRequest.objects.create(
+            client=self.client_obj,
+            channel=ServiceRequest.Channel.CALL,
+            problem_description="No enfría",
+        )
+        self.client.force_login(self.admin)
+
+    def _payload(self, **overrides):
+        data = {
+            "client": self.client_obj.pk,
+            "technician": self.tech.pk,
+            "scheduled_date": "2026-12-28",
+            "scheduled_time": "08:00",
+            "estimated_duration_minutes": 60,
+            "service_address": "Calle 1",
+        }
+        data.update(overrides)
+        return data
+
+    def test_admin_confirms_request_into_appointment(self):
+        response = self.client.post(
+            f"/agenda/nueva/?solicitud={self.request.pk}", self._payload()
+        )
+        self.assertEqual(response.status_code, 302)
+        self.request.refresh_from_db()
+        self.assertEqual(self.request.status, ServiceRequest.Status.CONFIRMED)
+        appointment = Appointment.objects.get()
+        self.assertEqual(appointment.service_request, self.request)
+        self.assertEqual(appointment.technician, self.tech)
+
+    def test_closed_hours_are_rejected(self):
+        response = self.client.post(
+            "/agenda/nueva/",
+            self._payload(scheduled_date="2026-12-27", scheduled_time="09:00"),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Appointment.objects.count(), 0)
+
+    def test_conflicting_technician_slot_is_rejected(self):
+        self.client.post("/agenda/nueva/", self._payload())
+        response = self.client.post(
+            "/agenda/nueva/", self._payload(scheduled_time="08:30")
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Appointment.objects.count(), 1)
+
+    def test_admin_can_cancel_appointment(self):
+        self.client.post("/agenda/nueva/", self._payload())
+        appointment = Appointment.objects.get()
+        response = self.client.post(f"/agenda/{appointment.pk}/cancelar/")
+        self.assertEqual(response.status_code, 302)
+        appointment.refresh_from_db()
+        self.assertEqual(appointment.status, Appointment.Status.CANCELLED)
+
+    def test_admin_can_discard_request(self):
+        response = self.client.post(f"/solicitudes/{self.request.pk}/descartar/")
+        self.assertEqual(response.status_code, 302)
+        self.request.refresh_from_db()
+        self.assertEqual(self.request.status, ServiceRequest.Status.DISCARDED)
+        self.assertEqual(Appointment.objects.count(), 0)

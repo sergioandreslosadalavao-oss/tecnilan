@@ -93,6 +93,8 @@ Este documento es tu guía personal para aprender mientras construimos el sistem
 
 ## Fase 4 — Agenda y citas
 
+**Estado (2026-12-30):** implementada (commit 4ce10ca): agenda con permisos admin/técnico, cita desde solicitud (confirma la solicitud), validación de horario de apertura y cruces por técnico, cancelar/editar solo admin, técnico solo cambia estado de sus citas.
+
 **Objetivo:** que el admin convierta una solicitud en cita confirmada, asigne técnico y controle la agenda.
 
 **Conceptos:** reglas de negocio, permisos personalizados, decoradores/mixins, detección de superposición de horarios, transacciones, estados de la cita.

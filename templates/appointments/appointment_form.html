@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Tecnilan — {{ title }}</title>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <p><a href="{% url 'appointments:list' %}">Volver a la agenda</a></p>
+    {% if service_request %}
+        <p>Solicitud #{{ service_request.pk }} — {{ service_request.client.name }}: {{ service_request.problem_description }}</p>
+    {% endif %}
+    <form method="post" action="{% if service_request %}{% url 'appointments:create' %}?solicitud={{ service_request.pk }}{% else %}{% url 'appointments:create' %}{% endif %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+    </form>
+</body>
+</html>

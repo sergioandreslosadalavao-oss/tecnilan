@@ -21,6 +21,7 @@
                     <th>Problema</th>
                     <th>Canal</th>
                     <th>Estado</th>
+                    <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -33,6 +34,17 @@
                         <td>{{ service_request.problem_description }}</td>
                         <td>{{ service_request.get_channel_display }}</td>
                         <td>{{ service_request.get_status_display }}</td>
+                        <td>
+                            {% if service_request.status == "pending_review" %}
+                                <a href="{% url 'appointments:create' %}?solicitud={{ service_request.pk }}">Agendar cita</a>
+                                <form method="post" action="{% url 'service_requests:discard' service_request.pk %}" style="display:inline">
+                                    {% csrf_token %}
+                                    <button type="submit">Descartar</button>
+                                </form>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
                     </tr>
                 {% endfor %}
             </tbody>

@@ -1,5 +1,6 @@
 from django.contrib import messages
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_required
 from .forms import PublicRequestForm, StaffRequestForm
@@ -38,3 +39,15 @@ def request_create(request):
         "service_requests/request_form.html",
         {"form": form, "title": "Registrar solicitud"},
     )
+
+
+@admin_required
+@require_POST
+def request_discard(request, pk):
+    service_request = get_object_or_404(
+        ServiceRequest, pk=pk, status=ServiceRequest.Status.PENDING_REVIEW
+    )
+    service_request.status = ServiceRequest.Status.DISCARDED
+    service_request.save(update_fields=["status", "updated_at"])
+    messages.success(request, "Solicitud descartada.")
+    return redirect("service_requests:list")
