@@ -81,6 +81,14 @@ DJANGO_DEFAULT_FROM_EMAIL=Tecnilan <no-reply@tudominio.com>
 
 Opciones gratuitas típicas: Brevo o Resend (verificar remitente) o Gmail SMTP con contraseña de aplicación. Si el envío falla, la cita se guarda igual y el error queda en el log.
 
+### Gmail (cuenta de la empresa)
+
+1. En la cuenta de Google activar la verificación en dos pasos.
+2. Ir a Cuenta de Google → Seguridad → Contraseñas de aplicaciones y crear una (por ejemplo "Tecnilan web").
+3. Copiar los 16 caracteres y crear un archivo `.env` en la raíz del proyecto (ignorado por git) con:
+   `DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`, `DJANGO_EMAIL_HOST=smtp.gmail.com`, `DJANGO_EMAIL_PORT=587`, `DJANGO_EMAIL_USE_TLS=1`, `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_PASSWORD`, `DJANGO_DEFAULT_FROM_EMAIL`.
+4. Reiniciar el servidor: `settings.py` carga `.env` automáticamente.
+
 ## Páginas legales
 
 - `/politica-de-privacidad/` — Política de tratamiento de datos personales (Ley 1581 de 2012; contenido mínimo del Decreto 1074 de 2015). Falta completar dirección comercial del responsable antes de publicar.
