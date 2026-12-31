@@ -503,3 +503,70 @@ class ClientPortalTests(TestCase):
             self.client.get(f"/mi-servicio/{self.client_obj.access_token}/").status_code,
             200,
         )
+
+
+class AgendaConfigTests(TestCase):
+    def test_default_config_is_created_once(self):
+        from .models import AgendaConfig
+        from .services import get_agenda_config
+
+        config = get_agenda_config()
+        self.assertEqual(config.default_duration_minutes, 60)
+        self.assertEqual(config.buffer_minutes, 0)
+        get_agenda_config()
+        self.assertEqual(AgendaConfig.objects.count(), 1)
+
+    def test_buffer_blocks_the_margin_between_appointments(self):
+        from accounts.models import User
+        from .models import AgendaConfig
+        from .services import has_schedule_conflict
+
+        tech = User.objects.create_user("tech", password="pass12345")
+        client_obj = Client.objects.create(name="Ana", phone="+573001112233")
+        config = AgendaConfig.objects.create(pk=1, buffer_minutes=15)
+        start = datetime(2026, 12, 28, 8, 0, tzinfo=BOGOTA)
+        Appointment.objects.create(
+            client=client_obj,
+            technician=tech,
+            scheduled_start=start,
+            estimated_duration_minutes=60,
+        )
+        # 08:00-09:00 + 15 min buffer occupies until 09:15
+        self.assertTrue(
+            has_schedule_conflict(tech, start + timedelta(minutes=70), 60)
+        )
+        self.assertFalse(
+            has_schedule_conflict(tech, start + timedelta(minutes=75), 60)
+        )
+        self.assertEqual(config.buffer_minutes, 15)
+
+    def test_appointment_form_uses_configured_default_duration(self):
+        from accounts.models import User
+        from .forms import AppointmentForm
+        from .models import AgendaConfig
+
+        AgendaConfig.objects.create(pk=1, default_duration_minutes=90)
+        form = AppointmentForm()
+        self.assertEqual(form.fields["estimated_duration_minutes"].initial, 90)
+
+    def test_configured_default_duration_is_used_when_missing(self):
+        from accounts.models import User
+        from .models import AgendaConfig
+        from .services import has_schedule_conflict
+
+        tech = User.objects.create_user("tech", password="pass12345")
+        client_obj = Client.objects.create(name="Ana", phone="+573001112233")
+        AgendaConfig.objects.create(pk=1, default_duration_minutes=120)
+        start = datetime(2026, 12, 28, 8, 0, tzinfo=BOGOTA)
+        Appointment.objects.create(
+            client=client_obj,
+            technician=tech,
+            scheduled_start=start,
+        )
+        # Default 120 min blocks 08:00-10:00
+        self.assertTrue(
+            has_schedule_conflict(tech, start + timedelta(minutes=90))
+        )
+        self.assertFalse(
+            has_schedule_conflict(tech, start + timedelta(minutes=120))
+        )
